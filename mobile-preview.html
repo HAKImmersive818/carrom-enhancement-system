@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>📱 Flutter Mobile App Preview</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Roboto', Arial, sans-serif;
+            background: #fafafa;
+            height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Mobile phone frame */
+        .phone-frame {
+            width: 375px;
+            height: 667px;
+            margin: 20px auto;
+            background: #000;
+            border-radius: 25px;
+            padding: 10px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background: #fff;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* App Bar */
+        .app-bar {
+            background: #8B4513;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .app-bar h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 500;
+        }
+        
+        /* Content */
+        .content {
+            padding: 15px;
+            height: calc(100% - 60px);
+            overflow-y: auto;
+        }
+        
+        .welcome-text {
+            text-align: center;
+            color: #333;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        
+        /* Material Cards */
+        .material-card {
+            background: white;
+            border-radius: 12px;
+            margin: 10px 0;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .card-icon {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+        
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin: 0;
+        }
+        
+        /* Material Buttons */
+        .material-button {
+            background: #8B4513;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            margin: 4px;
+            min-width: 64px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(139, 69, 19, 0.3);
+        }
+        
+        .material-button:active {
+            transform: translateY(1px);
+            box-shadow: 0 1px 2px rgba(139, 69, 19, 0.3);
+        }
+        
+        .material-button.full-width {
+            width: calc(100% - 8px);
+            margin: 4px;
+        }
+        
+        .button-row {
+            display: flex;
+            gap: 8px;
+            margin: 8px 0;
+        }
+        
+        .button-row .material-button {
+            flex: 1;
+            margin: 0;
+        }
+        
+        /* Material Text Fields */
+        .material-input {
+            width: calc(100% - 16px);
+            padding: 12px 8px;
+            border: none;
+            border-bottom: 2px solid #ddd;
+            background: transparent;
+            font-size: 16px;
+            margin: 8px 0;
+            transition: border-color 0.2s ease;
+        }
+        
+        .material-input:focus {
+            outline: none;
+            border-bottom-color: #8B4513;
+        }
+        
+        /* Status indicators */
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-connected { background: #4CAF50; }
+        .status-disconnected { background: #f44336; }
+        .status-connecting { background: #FF9800; animation: pulse 1s infinite; }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        /* Score Display */
+        .score-display {
+            background: linear-gradient(135deg, #8B4513, #A0522D);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin: 15px 0;
+        }
+        
+        .score-text {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        .current-player {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        /* Game Status */
+        .game-status {
+            background: #e8f5e8;
+            border-left: 4px solid #4CAF50;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        
+        .game-status.waiting {
+            background: #fff3e0;
+            border-left-color: #FF9800;
+        }
+        
+        /* Hardware Status */
+        .hardware-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+        }
+        
+        .mobile-only {
+            display: none;
+        }
+        
+        /* Show on mobile */
+        @media (max-width: 768px) {
+            .phone-frame {
+                width: 100%;
+                height: 100vh;
+                margin: 0;
+                border-radius: 0;
+                padding: 0;
+                box-shadow: none;
+            }
+            
+            .phone-screen {
+                border-radius: 0;
+            }
+            
+            .mobile-only {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <div class="phone-screen">
+            <!-- App Bar -->
+            <div class="app-bar">
+                <h1>🏆 Carrom Enhancement</h1>
+            </div>
+            
+            <!-- Content -->
+            <div class="content">
+                <div class="welcome-text">🎯 Enhanced Carrom Experience</div>
+                
+                <!-- Connection Status Card -->
+                <div class="material-card">
+                    <div class="card-header">
+                        <span class="card-icon">🔗</span>
+                        <h3 class="card-title">Connection Status</h3>
+                    </div>
+                    <div class="hardware-status">
+                        <span>Backend API:</span>
+                        <span><span class="status-indicator status-connected"></span>Connected</span>
+                    </div>
+                    <div class="hardware-status">
+                        <span>ESP32 Hardware:</span>
+                        <span><span class="status-indicator status-disconnected"></span>Not Connected</span>
+                    </div>
+                    <div class="hardware-status">
+                        <span>WebSocket:</span>
+                        <span><span class="status-indicator status-connected"></span>Live</span>
+                    </div>
+                </div>
+                
+                <!-- Game Management Card -->
+                <div class="material-card">
+                    <div class="card-header">
+                        <span class="card-icon">🎮</span>
+                        <h3 class="card-title">Game Management</h3>
+                    </div>
+                    <input type="text" class="material-input" placeholder="Your Name" value="Player123">
+                    <button class="material-button full-width" onclick="simulateCreateGame()">Create New Game</button>
+                    
+                    <div style="display: flex; gap: 8px; margin-top: 12px;">
+                        <input type="text" class="material-input" placeholder="Game ID" style="flex: 1; width: auto;">
+                        <button class="material-button">Join</button>
+                    </div>
+                    
+                    <div id="gameStatusMobile" class="game-status" style="display: none;">
+                        ✅ Game Created! ID: ABC123
+                    </div>
+                </div>
+                
+                <!-- Live Scoring Card -->
+                <div class="material-card">
+                    <div class="card-header">
+                        <span class="card-icon">📊</span>
+                        <h3 class="card-title">Live Scoring</h3>
+                    </div>
+                    
+                    <div class="score-display">
+                        <div class="score-text">P1: <span id="p1ScoreMobile">0</span> | P2: <span id="p2ScoreMobile">0</span></div>
+                        <div class="current-player">Current Turn: <span id="currentPlayerMobile">P1</span></div>
+                    </div>
+                    
+                    <div class="button-row">
+                        <button class="material-button" onclick="scorePointMobile('black', 10)">⚫ Black (10)</button>
+                        <button class="material-button" onclick="scorePointMobile('white', 5)">⚪ White (5)</button>
+                    </div>
+                    <div class="button-row">
+                        <button class="material-button" onclick="scorePointMobile('queen', 50)">👑 Queen (50)</button>
+                        <button class="material-button" onclick="resetScoresMobile()">🔄 Reset</button>
+                    </div>
+                </div>
+                
+                <!-- Hardware Simulation Card -->
+                <div class="material-card">
+                    <div class="card-header">
+                        <span class="card-icon">🔧</span>
+                        <h3 class="card-title">ESP32 Hardware</h3>
+                    </div>
+                    <p style="margin: 0 0 12px 0; color: #666; font-size: 14px;">Simulate color sensor detection:</p>
+                    <div class="button-row">
+                        <button class="material-button" onclick="simulateHardwareMobile('black')">🔍 Black</button>
+                        <button class="material-button" onclick="simulateHardwareMobile('white')">🔍 White</button>
+                        <button class="material-button" onclick="simulateHardwareMobile('queen')">🔍 Queen</button>
+                    </div>
+                    <div id="hardwareOutputMobile"></div>
+                </div>
+                
+                <!-- Features Card -->
+                <div class="material-card">
+                    <div class="card-header">
+                        <span class="card-icon">🚀</span>
+                        <h3 class="card-title">Game Features</h3>
+                    </div>
+                    <div class="button-row">
+                        <button class="material-button" onclick="showFeature('leaderboard')">🏆 Leaderboard</button>
+                        <button class="material-button" onclick="showFeature('simulator')">🎮 Simulator</button>
+                    </div>
+                    <div class="button-row">
+                        <button class="material-button" onclick="showFeature('minigames')">🧠 Trivia</button>
+                        <button class="material-button" onclick="showFeature('betting')">💰 Betting</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let p1Score = 0, p2Score = 0, currentPlayer = 'P1';
+        
+        function simulateCreateGame() {
+            document.getElementById('gameStatusMobile').style.display = 'block';
+            document.getElementById('gameStatusMobile').innerHTML = '✅ Game Created! ID: ABC123';
+        }
+        
+        function scorePointMobile(pieceType, points) {
+            if (currentPlayer === 'P1') {
+                p1Score += points;
+                currentPlayer = 'P2';
+            } else {
+                p2Score += points;
+                currentPlayer = 'P1';
+            }
+            updateScoreDisplayMobile();
+        }
+        
+        function updateScoreDisplayMobile() {
+            document.getElementById('p1ScoreMobile').textContent = p1Score;
+            document.getElementById('p2ScoreMobile').textContent = p2Score;
+            document.getElementById('currentPlayerMobile').textContent = currentPlayer;
+        }
+        
+        function resetScoresMobile() {
+            p1Score = p2Score = 0;
+            currentPlayer = 'P1';
+            updateScoreDisplayMobile();
+        }
+        
+        function simulateHardwareMobile(pieceType) {
+            const colors = {
+                'black': 'RGB(50,50,50)',
+                'white': 'RGB(255,255,255)', 
+                'queen': 'RGB(255,0,0)'
+            };
+            
+            document.getElementById('hardwareOutputMobile').innerHTML = `
+                <div style="background: #e8f5e8; padding: 8px; border-radius: 6px; margin-top: 8px; font-size: 14px;">
+                    🔍 Detected: ${pieceType} piece - ${colors[pieceType]}
+                </div>
+            `;
+            
+            // Auto-score
+            scorePointMobile(pieceType, pieceType === 'queen' ? 50 : pieceType === 'black' ? 10 : 5);
+        }
+        
+        function showFeature(feature) {
+            const messages = {
+                'leaderboard': '🏆 Leaderboard with ELO ratings',
+                'simulator': '🎮 Physics-based training simulator',
+                'minigames': '🧠 Kahoot-style trivia games',
+                'betting': '💰 Multiplayer betting system'
+            };
+            
+            alert(messages[feature] + ' - Feature available in full app!');
+        }
+    </script>
+</body>
+</html>
