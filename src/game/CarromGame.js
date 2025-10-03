@@ -15,6 +15,7 @@ class CarromGame {
         this.pieces = this.initializePieces();
         this.pockets = ['NE', 'NW', 'SE', 'SW']; // Corner pockets
         this.multipliers = {}; // For bonuses from betting/minigames
+        this.doubleNextPoint = {}; // playerId -> boolean for next point doubled
         this.gameStartTime = null;
         this.gameEndTime = null;
     }
@@ -29,6 +30,11 @@ class CarromGame {
             black: { count: 9, value: 10, remaining: 9 },
             red: { count: 1, value: 50, remaining: 1 } // Queen
         };
+    }
+
+    // Set double next point for a player
+    setDoubleNextPoint(playerId) {
+        this.doubleNextPoint[playerId] = true;
     }
 
     addPlayer(playerId, playerName, team = null) {
@@ -87,7 +93,16 @@ class CarromGame {
 
         // Calculate score with multiplier
         const baseScore = this.pieces[pieceColor].value;
-        const multiplier = this.multipliers[playerId] || 1.0;
+        let multiplier = this.multipliers[playerId] || 1.0;
+        let doubled = false;
+        
+        // Check for double next point bonus
+        if (this.doubleNextPoint[playerId]) {
+            multiplier = 2.0;
+            doubled = true;
+            delete this.doubleNextPoint[playerId]; // Reset after use
+        }
+        
         const finalScore = Math.floor(baseScore * multiplier);
 
         // Update player score and pieces
@@ -109,6 +124,7 @@ class CarromGame {
             baseScore,
             multiplier,
             finalScore,
+            doubled,
             timestamp: new Date(),
             round: this.currentRound
         };
@@ -230,6 +246,7 @@ class CarromGame {
             pieces: this.pieces,
             currentRound: this.currentRound,
             totalRounds: this.rounds.length,
+            doubleNextPoint: this.doubleNextPoint,
             gameStartTime: this.gameStartTime,
             gameEndTime: this.gameEndTime
         };

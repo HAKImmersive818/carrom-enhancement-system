@@ -24,6 +24,17 @@
 #include <Wire.h>
 #include <Adafruit_TCS34725.h>
 #include <LiquidCrystal_I2C.h>
+#include <WiFi.h>
+#include <WebSocketsClient.h>
+
+// WiFi credentials - UPDATE THESE!
+const char* ssid = "YOUR_WIFI_SSID";
+const char* password = "YOUR_WIFI_PASSWORD";
+const char* websocket_server = "192.168.1.100"; // IP of your computer running the server
+const int websocket_port = 8080;
+
+// WebSocket client
+WebSocketsClient webSocket;
 
 // Init Bluetooth
 BluetoothSerial SerialBT;
@@ -35,10 +46,12 @@ LiquidCrystal_I2C lcd(0x27, 16, 2);
 Adafruit_TCS34725 tcs = Adafruit_TCS34725();
 
 // Game state
+String currentGameId = "";
 int player1Score = 0;
 int player2Score = 0;
 String currentPlayer = "P1";
-bool gameActive = true;
+bool gameActive = false;
+bool wifiConnected = false;
 
 // Timing variables
 unsigned long lastColorCheck = 0;
@@ -75,7 +88,7 @@ void setup() {
     lcd.setCursor(0, 0);
     lcd.print("Sensor: OK");
     lcd.setCursor(0, 1);
-    lcd.print("P1:0   P2:0");
+    lcd.print("Connecting WiFi...");
   } else {
     Serial.println("No TCS34725 found");
     lcd.clear();
@@ -87,48 +100,65 @@ void setup() {
   // Initialize IR sensor pin if available
   pinMode(IR_SENSOR_PIN, INPUT);
   
+  // Connect to WiFi
+  connectToWiFi();
+  
+  // Initialize WebSocket
+  if (wifiConnected) {
+    webSocket.begin(websocket_server, websocket_port, "/");
+    webSocket.onEvent(webSocketEvent);
+    webSocket.setReconnectInterval(5000);
+    
+    // Register as hardware device
+    webSocket.onConnected([]() {
+      String registerMsg = "{\"type\":\"register\",\"device\":\"esp32_scoreboard\"}";
+      webSocket.sendTXT(registerMsg);
+      Serial.println("WebSocket connected and registered");
+    });
+  }
+  
   delay(1000);
 }
 
 void loop() {
+  // Handle WebSocket
+  webSocket.loop();
+  
   // Check for color detection periodically
-  if (millis() - lastColorCheck > colorCheckInterval && gameActive) {
+  if (millis() - lastColorCheck > colorCheckInterval && gameActive && currentGameId != "") {
     uint16_t r, g, b, c;
     tcs.getRawData(&r, &g, &b, &c);
     
     if (coinDetected()) { // use IR or timing
       String pieceType = "";
-      int scoreValue = 0;
+      String pocket = "manual"; // Default pocket, could be enhanced with position detection
       
       if (isBlack(r, g, b)) {
         pieceType = "black";
-        scoreValue = 10; // Updated scoring
       } else if (isWhite(r, g, b)) {
         pieceType = "white";
-        scoreValue = 20; // Updated scoring
       } else if (isPink(r, g, b)) {
         pieceType = "red"; // Queen piece
-        scoreValue = 50;
       }
       
-      if (scoreValue > 0) {
-        // Update current player score
-        if (currentPlayer == "P1") {
-          player1Score += scoreValue;
-        } else {
-          player2Score += scoreValue;
-        }
+      if (pieceType != "") {
+        // Send scoring event to server via WebSocket
+        String scoreMsg = "{";
+        scoreMsg += "\"type\":\"piece_scored\",";
+        scoreMsg += "\"gameId\":\"" + currentGameId + "\",";
+        scoreMsg += "\"pieceColor\":\"" + pieceType + "\",";
+        scoreMsg += "\"pocket\":\"" + pocket + "\"";
+        scoreMsg += "}";
         
-        // Update LCD display
-        updateLCDScores();
+        webSocket.sendTXT(scoreMsg);
+        Serial.println("WebSocket sent: " + scoreMsg);
         
-        // Send to app via Bluetooth
-        String msg = "SCORE:" + currentPlayer + ":" + pieceType + ":" + String(scoreValue) + ":P1_" + String(player1Score) + ":P2_" + String(player2Score);
-        SerialBT.println(msg);
-        Serial.println("Sent: " + msg);
+        // Also send via Bluetooth for compatibility
+        String btMsg = "SCORE:" + currentPlayer + ":" + pieceType + ":P1_" + String(player1Score) + ":P2_" + String(player2Score);
+        SerialBT.println(btMsg);
+        Serial.println("Bluetooth sent: " + btMsg);
         
-        // Switch player turn
-        currentPlayer = (currentPlayer == "P1") ? "P2" : "P1";
+        // Update local display
         updateLCDScores();
         
         delay(2000); // Prevent multiple detections
@@ -198,9 +228,24 @@ bool isPink(uint16_t r, uint16_t g, uint16_t b) {
 void updateLCDScores() {
   lcd.clear();
   lcd.setCursor(0, 0);
+  
+  if (!wifiConnected) {
+    lcd.print("WiFi: Disconnected");
+    lcd.setCursor(0, 1);
+    lcd.print("Check connection");
+    return;
+  }
+  
+  if (currentGameId == "") {
+    lcd.print("No Active Game");
+    lcd.setCursor(0, 1);
+    lcd.print("Waiting for game...");
+    return;
+  }
+  
   lcd.print("P1:" + String(player1Score) + "  P2:" + String(player2Score));
   lcd.setCursor(0, 1);
-  lcd.print("Turn: " + currentPlayer);
+  lcd.print("Turn: " + currentPlayer + (gameActive ? "" : " PAUSED"));
 }
 
 // Handle Bluetooth commands from app
@@ -209,6 +254,8 @@ void handleBluetoothCommand(String command) {
     player1Score = 0;
     player2Score = 0;
     currentPlayer = "P1";
+    gameActive = false;
+    currentGameId = "";
     updateLCDScores();
     SerialBT.println("RESET:OK");
   } else if (command == "STATUS") {
@@ -222,7 +269,95 @@ void handleBluetoothCommand(String command) {
       updateLCDScores();
       SerialBT.println("PLAYER:OK:" + player);
     }
+  } else if (command.startsWith("GAME:")) {
+    // Set current game ID: GAME:game_123456
+    currentGameId = command.substring(5);
+    gameActive = true;
+    Serial.println("Game ID set to: " + currentGameId);
+    SerialBT.println("GAME:OK:" + currentGameId);
+    updateLCDScores();
   }
+}
+
+// WebSocket event handler
+void webSocketEvent(WStype_t type, uint8_t * payload, size_t length) {
+    switch(type) {
+        case WStype_DISCONNECTED:
+            Serial.println("WebSocket disconnected");
+            wifiConnected = false;
+            updateLCDScores();
+            break;
+        case WStype_CONNECTED:
+            Serial.println("WebSocket connected");
+            wifiConnected = true;
+            updateLCDScores();
+            break;
+        case WStype_TEXT:
+            Serial.printf("WebSocket received: %s\n", payload);
+            handleWebSocketMessage((char*)payload);
+            break;
+        case WStype_ERROR:
+            Serial.println("WebSocket error");
+            break;
+    }
+}
+
+// Handle WebSocket messages from server
+void handleWebSocketMessage(String message) {
+    // Parse JSON message
+    if (message.indexOf("\"type\":\"set_game\"") >= 0) {
+        // Extract gameId from message like: {"type":"set_game","gameId":"game_123"}
+        int gameIdStart = message.indexOf("\"gameId\":\"") + 10;
+        int gameIdEnd = message.indexOf("\"", gameIdStart);
+        if (gameIdStart > 9 && gameIdEnd > gameIdStart) {
+            currentGameId = message.substring(gameIdStart, gameIdEnd);
+            gameActive = true;
+            Serial.println("Game ID set to: " + currentGameId);
+            updateLCDScores();
+        }
+    } else if (message.indexOf("\"type\":\"registration_success\"") >= 0) {
+        Serial.println("Device registered successfully with server");
+    }
+}
+
+// WiFi connection function
+void connectToWiFi() {
+  Serial.println("Connecting to WiFi...");
+  WiFi.begin(ssid, password);
+  
+  int attempts = 0;
+  while (WiFi.status() != WL_CONNECTED && attempts < 20) {
+    delay(500);
+    Serial.print(".");
+    attempts++;
+  }
+  
+  if (WiFi.status() == WL_CONNECTED) {
+    Serial.println("");
+    Serial.println("WiFi connected");
+    Serial.println("IP address: " + WiFi.localIP().toString());
+    wifiConnected = true;
+    
+    lcd.clear();
+    lcd.setCursor(0, 0);
+    lcd.print("WiFi: Connected");
+    lcd.setCursor(0, 1);
+    lcd.print(WiFi.localIP().toString().substring(0, 16));
+    delay(2000);
+  } else {
+    Serial.println("");
+    Serial.println("WiFi connection failed");
+    wifiConnected = false;
+    
+    lcd.clear();
+    lcd.setCursor(0, 0);
+    lcd.print("WiFi: FAILED");
+    lcd.setCursor(0, 1);
+    lcd.print("Check credentials");
+    delay(3000);
+  }
+  
+  updateLCDScores();
 }
 
 // Debug function to print raw sensor values

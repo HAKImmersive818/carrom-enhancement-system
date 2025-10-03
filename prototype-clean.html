@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>🏆 Carrom Enhancement - Live Prototype</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            line-height: 1.6;
+            color: #333;
+        }
+        
+        /* Navigation Bar - Fixed at Top */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+            z-index: 1000;
+            padding: 1rem 0;
+        }
+        
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .nav-logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #8B4513;
+            text-decoration: none;
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            padding: 0.5rem 0;
+            position: relative;
+        }
+        
+        .nav-links a:hover {
+            color: #8B4513;
+        }
+        
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #8B4513;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+        
+        /* Welcome/Hero Section */
+        .welcome-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: url('public/images/Carrom picture..jpg') center/cover no-repeat;
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .welcome-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 1;
+        }
+        
+        .welcome-content {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+            padding: 2rem;
+        }
+        
+        .welcome-image {
+            display: none;
+        }
+        
+        /* Animated Text */
+        .typing-container {
+            height: 4rem;
+            margin-bottom: 2rem;
+        }
+        
+        .typing-text {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #fff, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            border-right: 3px solid #fff;
+            animation: typing-cursor 1s infinite;
+        }
+        
+        @keyframes typing-cursor {
+            0%, 50% { border-color: #fff; }
+            51%, 100% { border-color: transparent; }
+        }
+        
+        .welcome-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, #fff, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .welcome-subtitle {
+            font-size: 1.3rem;
+            margin-bottom: 3rem;
+            opacity: 0.9;
+            font-weight: 300;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .welcome-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 3rem;
+        }
+        
+        .btn-primary {
+            background: #fff;
+            color: #8B4513;
+            padding: 1rem 2rem;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 2px solid #fff;
+        }
+        
+        .btn-primary:hover {
+            background: transparent;
+            color: #fff;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: #fff;
+            padding: 1rem 2rem;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 2px solid #fff;
+        }
+        
+        .btn-secondary:hover {
+            background: #fff;
+            color: #8B4513;
+            transform: translateY(-2px);
+        }
+        
+        /* Feature Cards in Welcome */
+        .welcome-features {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+        
+        .feature-card {
+            background: rgba(255,255,255,0.1);
+            padding: 1.5rem;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+            text-align: center;
+            min-width: 150px;
+        }
+        
+        .feature-card:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-5px);
+        }
+        
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+        
+        .feature-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        /* Scroll Down Indicator */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255,255,255,0.7);
+            text-align: center;
+            animation: bounce 2s infinite;
+        }
+        
+        /* Animated Carrom Pieces */
+        .carrom-piece {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            z-index: 1;
+        }
+        
+        .carrom-piece.black {
+            background: radial-gradient(circle at 30% 30%, #333, #000);
+            border: 2px solid #555;
+            top: 20%;
+            animation: shoot-across-1 8s ease-in-out infinite;
+        }
+        
+        .carrom-piece.white {
+            background: radial-gradient(circle at 30% 30%, #fff, #ddd);
+            border: 2px solid #ccc;
+            top: 60%;
+            animation: shoot-across-2 10s ease-in-out infinite 2s;
+        }
+        
+        .carrom-piece.queen {
+            background: radial-gradient(circle at 30% 30%, #ff6b6b, #d63031);
+            border: 2px solid #b71c1c;
+            top: 40%;
+            animation: shoot-across-3 12s ease-in-out infinite 4s;
+        }
+        
+        .carrom-piece.striker {
+            background: radial-gradient(circle at 30% 30%, #ffd700, #ff8f00);
+            border: 2px solid #e65100;
+            width: 25px;
+            height: 25px;
+            top: 80%;
+            animation: shoot-across-4 9s ease-in-out infinite 1s;
+        }
+        
+        /* Main Content Area */
+        .main-content {
+            padding: 2rem 0;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        
+        .card { 
+            background: white; 
+            padding: 2rem; 
+            margin: 2rem 0; 
+            border-radius: 15px; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        .card h2 {
+            color: #8B4513;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+        
+        button { 
+            background: #8B4513; 
+            color: white; 
+            border: none; 
+            padding: 0.75rem 1.5rem; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        button:hover { 
+            background: #A0522D; 
+            transform: translateY(-1px);
+        }
+        
+        .button-row { 
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 0.75rem; 
+            margin: 1rem 0; 
+        }
+        
+        /* Animations */
+        @keyframes float-particles {
+            0%, 100% { transform: translateY(0px) translateX(0px) rotate(0deg); }
+            25% { transform: translateY(-20px) translateX(-10px) rotate(90deg); }
+            50% { transform: translateY(-10px) translateX(20px) rotate(180deg); }
+            75% { transform: translateY(-30px) translateX(-5px) rotate(270deg); }
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+            40% { transform: translateX(-50%) translateY(-10px); }
+            60% { transform: translateX(-50%) translateY(-5px); }
+        }
+        
+        @keyframes shoot-across-1 {
+            0% { left: -30px; transform: rotate(0deg); }
+            30% { left: 50%; transform: rotate(720deg); }
+            60% { left: 70%; transform: rotate(1080deg); }
+            100% { left: 110%; transform: rotate(1440deg); }
+        }
+        
+        @keyframes shoot-across-2 {
+            0% { right: -30px; left: auto; transform: rotate(0deg); }
+            40% { right: 60%; left: auto; transform: rotate(-900deg); }
+            100% { right: 110%; left: auto; transform: rotate(-1800deg); }
+        }
+        
+        @keyframes shoot-across-3 {
+            0% { left: -30px; transform: rotate(0deg) scale(1); }
+            20% { left: 20%; transform: rotate(360deg) scale(1.2); }
+            50% { left: 60%; transform: rotate(900deg) scale(0.8); }
+            80% { left: 90%; transform: rotate(1440deg) scale(1.1); }
+            100% { left: 110%; transform: rotate(1800deg) scale(1); }
+        }
+        
+        @keyframes shoot-across-4 {
+            0% { right: -30px; left: auto; transform: rotate(0deg); }
+            25% { right: 75%; left: auto; transform: rotate(-450deg); }
+            75% { right: 25%; left: auto; transform: rotate(-1350deg); }
+            100% { right: 110%; left: auto; transform: rotate(-1800deg); }
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .nav-container {
+                padding: 0 1rem;
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .nav-links {
+                gap: 1rem;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .typing-text {
+                font-size: 1.8rem;
+            }
+            
+            .typing-container {
+                height: 3rem;
+            }
+            
+            .welcome-subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .welcome-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn-primary, .btn-secondary {
+                width: 200px;
+                text-align: center;
+            }
+            
+            .welcome-features {
+                gap: 1rem;
+            }
+            
+            .card {
+                padding: 1.5rem;
+                margin: 1rem 0;
+            }
+            
+            .container {
+                padding: 0 1rem;
+            }
+            
+            .carrom-piece {
+                width: 15px;
+                height: 15px;
+            }
+            
+            .carrom-piece.striker {
+                width: 18px;
+                height: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#welcome" class="nav-logo">🎯 Carrom Enhancement</a>
+            <ul class="nav-links">
+                <li><a href="#connection-status" onclick="scrollToSection('connection-status', event)">Connection</a></li>
+                <li><a href="#game-management" onclick="scrollToSection('game-management', event)">Game</a></li>
+                <li><a href="#live-scoring" onclick="scrollToSection('live-scoring', event)">Scoring</a></li>
+                <li><a href="#leaderboard" onclick="scrollToSection('leaderboard', event)">Leaderboard</a></li>
+                <li><a href="#social-hub" onclick="scrollToSection('social-hub', event)">Social</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Welcome Section -->
+    <section id="welcome" class="welcome-section">
+        <!-- Animated Carrom Pieces -->
+        <div class="carrom-piece black"></div>
+        <div class="carrom-piece white"></div>
+        <div class="carrom-piece queen"></div>
+        <div class="carrom-piece striker"></div>
+        
+        <div class="welcome-content">
+            <div class="typing-container">
+                <div class="typing-text" id="typingText"></div>
+            </div>
+            <p class="welcome-subtitle">Professional live scoring, hardware integration, and social gaming platform for the modern carrom experience</p>
+            
+            <div class="welcome-buttons">
+                <a href="#live-scoring" class="btn-primary" onclick="scrollToSection('live-scoring', event)">Start Playing</a>
+                <a href="#system-features" class="btn-secondary" onclick="scrollToSection('system-features', event)">Explore Features</a>
+            </div>
+            
+            <div class="welcome-features">
+                <div class="feature-card">
+                    <span class="feature-icon">📊</span>
+                    <div class="feature-title">Live Scoring</div>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">🔧</span>
+                    <div class="feature-title">Hardware Integration</div>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">👥</span>
+                    <div class="feature-title">Social Gaming</div>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">🏆</span>
+                    <div class="feature-title">Live Leaderboards</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="scroll-indicator">
+            <div>Scroll Down</div>
+            <div>↓</div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container">
+            <!-- Connection Status -->
+            <div class="card" id="connection-status">
+                <h2>🔗 Connection Status</h2>
+                <p>Backend API: <span id="apiStatus">Checking...</span></p>
+                <p>WebSocket: <span id="wsStatus">Disconnected</span></p>
+                <p>ESP32 Hardware: <span id="hardwareStatus">Not Connected</span></p>
+                <button onclick="checkConnections()">Refresh Status</button>
+            </div>
+
+            <!-- Game Management -->
+            <div class="card" id="game-management">
+                <h2>🎮 Game Management</h2>
+                <div>
+                    <input type="text" id="playerName" placeholder="Your Name" value="TestPlayer">
+                    <div class="button-row">
+                        <button onclick="createGame()">🎮 Create New Game</button>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="gameIdInput" placeholder="Enter Game ID">
+                    <button onclick="joinGame()">Join</button>
+                </div>
+                <div id="gameStatus"></div>
+            </div>
+
+            <!-- Live Scoring -->
+            <div class="card" id="live-scoring">
+                <h2>📊 Live Scoring System</h2>
+                <div class="score">
+                    P1: <span id="p1Score">0</span> | P2: <span id="p2Score">0</span> | P3: <span id="p3Score">0</span> | P4: <span id="p4Score">0</span>
+                </div>
+                <p>Current Turn: <span id="currentPlayer">P1</span></p>
+                <div class="button-row">
+                    <button onclick="scorePoint('black', 10)">⚫ Black (10pts)</button>
+                    <button onclick="scorePoint('white', 5)">⚪ White (5pts)</button>
+                </div>
+                <div class="button-row">
+                    <button onclick="scorePoint('queen', 50)">👑 Queen (50pts)</button>
+                    <button onclick="resetScores()">🔄 Reset</button>
+                </div>
+            </div>
+
+            <!-- Leaderboard -->
+            <div class="card" id="leaderboard">
+                <h2>🏆 Live Leaderboard</h2>
+                <div class="button-row">
+                    <button onclick="loadLeaderboard()">🏆 All-Time</button>
+                    <button onclick="loadTodayLeaderboard()">📅 Today</button>
+                </div>
+                <div id="leaderboard"></div>
+            </div>
+
+            <!-- Social Features -->
+            <div class="card" id="social-hub">
+                <h2>👥 Social Hub</h2>
+                <p>Share fun facts about yourself! Hosts can award bonus points based on these facts.</p>
+                <div class="button-row">
+                    <button onclick="openFactSubmissionModal()">📝 Submit Fun Fact</button>
+                    <button onclick="loadPlayerFacts()">📜 View My Facts</button>
+                    <button onclick="loadAllFacts()">👀 View All Facts</button>
+                    <button onclick="openHostBonusModal()">🎁 Award Bonus Points</button>
+                </div>
+                <div id="socialOutput"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Typing animation
+        const phrases = [
+            "Welcome to Carrom Enhancement",
+            "Professional Gaming Platform",
+            "Live Scoring System",
+            "Hardware Integration",
+            "Social Gaming Hub"
+        ];
+        
+        let currentPhraseIndex = 0;
+        let currentCharIndex = 0;
+        let isDeleting = false;
+        const typingElement = document.getElementById('typingText');
+        
+        function typeAnimation() {
+            const currentPhrase = phrases[currentPhraseIndex];
+            
+            if (isDeleting) {
+                typingElement.textContent = currentPhrase.substring(0, currentCharIndex - 1);
+                currentCharIndex--;
+            } else {
+                typingElement.textContent = currentPhrase.substring(0, currentCharIndex + 1);
+                currentCharIndex++;
+            }
+            
+            let typeSpeed = isDeleting ? 50 : 100;
+            
+            if (!isDeleting && currentCharIndex === currentPhrase.length) {
+                typeSpeed = 2000; // Pause at end
+                isDeleting = true;
+            } else if (isDeleting && currentCharIndex === 0) {
+                isDeleting = false;
+                currentPhraseIndex = (currentPhraseIndex + 1) % phrases.length;
+                typeSpeed = 500; // Pause before next phrase
+            }
+            
+            setTimeout(typeAnimation, typeSpeed);
+        }
+        
+        // Start typing animation when page loads
+        document.addEventListener('DOMContentLoaded', typeAnimation);
+
+        function scrollToSection(sectionId, event) {
+            if (event) event.preventDefault();
+            const element = document.getElementById(sectionId);
+            if (element) {
+                const navbarHeight = document.querySelector('.navbar').offsetHeight;
+                const elementPosition = element.offsetTop - navbarHeight - 20;
+                window.scrollTo({
+                    top: elementPosition,
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        // Placeholder functions for the buttons
+        function checkConnections() {
+            console.log('Checking connections...');
+        }
+
+        function createGame() {
+            console.log('Creating game...');
+        }
+
+        function joinGame() {
+            console.log('Joining game...');
+        }
+
+        function scorePoint(type, points) {
+            console.log(`Scoring ${type} for ${points} points`);
+        }
+
+        function resetScores() {
+            console.log('Resetting scores...');
+        }
+
+        function loadLeaderboard() {
+            console.log('Loading all-time leaderboard...');
+        }
+
+        function loadTodayLeaderboard() {
+            console.log('Loading today\'s leaderboard...');
+        }
+
+        function openFactSubmissionModal() {
+            console.log('Opening fact submission modal...');
+        }
+
+        function loadPlayerFacts() {
+            console.log('Loading player facts...');
+        }
+
+        function loadAllFacts() {
+            console.log('Loading all facts...');
+        }
+
+        function openHostBonusModal() {
+            console.log('Opening host bonus modal...');
+        }
+    </script>
+</body>
+</html>

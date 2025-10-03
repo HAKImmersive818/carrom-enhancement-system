@@ -6,9 +6,26 @@ Install these libraries through the Arduino IDE Library Manager:
 
 1. **WiFi** (Built-in with ESP32)
 2. **WebSocketsClient** by Markus Sattler
-3. **ArduinoJson** by Benoit Blanchon
-4. **LiquidCrystal I2C** by Frank de Brabander
-5. **Adafruit TCS34725** by Adafruit
+3. **LiquidCrystal I2C** by Frank de Brabander
+4. **Adafruit TCS34725** by Adafruit
+
+## WiFi & Server Configuration
+
+**IMPORTANT:** Before uploading the code, update these lines in `carrom_scoreboard.ino`:
+
+```cpp
+// WiFi credentials - UPDATE THESE!
+const char* ssid = "YOUR_WIFI_SSID";
+const char* password = "YOUR_WIFI_PASSWORD";
+const char* websocket_server = "192.168.1.100"; // IP of your computer running the server
+```
+
+### Finding Your Server IP
+
+1. Open Command Prompt/PowerShell
+2. Run: `ipconfig`
+3. Look for your local IP address (usually 192.168.x.x)
+4. Use this IP as the `websocket_server`
 
 ## Installation Steps
 
@@ -18,6 +35,42 @@ Install these libraries through the Arduino IDE Library Manager:
 4. Go to **Tools > Board > Boards Manager**
 5. Search for "ESP32" and install
 6. Select **ESP32 Dev Module** from **Tools > Board**
+7. Update WiFi credentials in the code
+8. Upload the code to your ESP32
+
+## Hardware Setup
+
+### Connections:
+```
+TCS34725 Color Sensor:
+- VCC -> 3.3V
+- GND -> GND
+- SDA -> GPIO 21
+- SCL -> GPIO 22
+
+LCD Display (I2C):
+- VCC -> 5V
+- GND -> GND
+- SDA -> GPIO 21
+- SCL -> GPIO 22
+```
+
+## How It Works
+
+1. **ESP32 connects to WiFi** and establishes WebSocket connection to the server
+2. **Color sensor detects** when a carrom piece passes through
+3. **WebSocket sends** scoring data to the server
+4. **Server broadcasts** score updates to all connected players
+5. **LCD displays** current scores and game status
+
+## Testing
+
+1. Upload code to ESP32
+2. Check Serial Monitor for connection status
+3. LCD should show "WiFi: Connected" when successful
+4. Create a game in the web interface
+5. Click "Set Game for Hardware" to configure the ESP32
+6. Test scoring by placing pieces in front of the sensor
 
 ## Wiring Diagram
 

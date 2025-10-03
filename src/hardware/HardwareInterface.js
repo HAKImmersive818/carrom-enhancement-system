@@ -127,6 +127,7 @@ class HardwareInterface extends EventEmitter {
                 playerId: currentPlayer.id,
                 playerName: currentPlayer.name,
                 score: result.scoringEvent.finalScore,
+                doubled: result.scoringEvent.doubled,
                 teamScores: this.calculateTeamScores(result.gameState.players),
                 currentPlayer: result.currentPlayer,
                 gameComplete: result.isGameComplete
@@ -269,6 +270,11 @@ class HardwareInterface extends EventEmitter {
             });
         });
         return devices;
+    }
+
+    // Get specific device
+    getDevice(deviceId) {
+        return this.connectedDevices.get(deviceId);
     }
 
     // Test hardware connection
